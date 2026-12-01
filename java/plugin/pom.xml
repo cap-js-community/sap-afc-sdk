@@ -24,9 +24,9 @@
     <maven.compiler.release>${java.version}</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <cds.services.version>5.2.0</cds.services.version>
-    <spring.boot.version>4.1.2</spring.boot.version>
+    <spring.boot.version>4.2.0</spring.boot.version>
     <spring.cloud.version>5.2.1</spring.cloud.version>
-    <spring.doc.version>3.2.0</spring.doc.version>
+    <spring.doc.version>3.2.1</spring.doc.version>
   </properties>
   <groupId>com.github.capjscommunity</groupId>
   <artifactId>sap-afc-sdk</artifactId>
@@ -191,7 +191,7 @@
         <plugin>
           <groupId>org.codehaus.mojo</groupId>
           <artifactId>flatten-maven-plugin</artifactId>
-          <version>1.9.0</version>
+          <version>1.10.0</version>
         </plugin>
         <plugin>
           <groupId>org.jacoco</groupId>
