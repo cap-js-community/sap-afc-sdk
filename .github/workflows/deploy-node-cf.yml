@@ -20,8 +20,8 @@ jobs:
     if: (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 26
           cache: npm
@@ -47,7 +47,7 @@ jobs:
       - name: Install CF actions
         run: npm i @actions/core && npm i @actions/exec && npm i @actions/tool-cache
       - name: Setup CF
-        uses: cap-js/cf-setup@v2
+        uses: cap-js/cf-setup@d9f989795c045b8ba9f80103ae4979de71131844 # v2
         with:
           api: ${{ vars.CF_API }}
           org: ${{ vars.CF_ORG }}
