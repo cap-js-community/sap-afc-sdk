@@ -5,11 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
-## Version 1.1.3 - 2026-xx-xx
+## Version 1.1.3 - 2027-xx-xx
 
 ### Fixed
 
 - Add parameter mapping type `taskURL`
+- Maintain peer dependency (CDS 9, Node 20)
 
 ## Version 1.1.2 - 2026-10-30
 
