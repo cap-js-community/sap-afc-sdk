@@ -32,7 +32,7 @@ sap-afc-sdk:
     name: sap-afc-sdk
     enabled: true
     user: broker-user
-    credentialsHash: sha256:pg78nhUJXTcWcD2NCOlT6hkQQA8qwxLgsZiQasutisc=:1eBRSsW3Sd7Hm3bukWS399zGNJb7d9IdnDe1uDTkSNU=
+    credentialsHash: sha256:bjSRbxwyulDKrOtmta1jqf8wE2sIsIRvd9NlxXBza3M=:3BbPCS4MnRI2xTJH8LCs1bIv6xXCRPihNg+YmHs6JVE=
     endpoints:
       api: /api
       job-scheduling-v1: /api/job-scheduling/v1
