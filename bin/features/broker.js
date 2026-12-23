@@ -121,16 +121,17 @@ module.exports = (options) => {
   let brokerWritten = false;
   if (isNode(options)) {
     adjustJSON("package.json", (json) => {
-      if (!json.cds?.requires?.["sap-afc-sdk"]?.broker) {
-        json.cds ??= {};
-        json.cds.requires ??= {};
-        json.cds.requires["sap-afc-sdk"] ??= {};
-        json.cds.requires.broker = {
-          "[production]": {
-            broker: true,
-          },
-        };
+      if (json.cds?.requires?.["sap-afc-sdk"]?.broker !== undefined) {
+        return;
       }
+      if (json.cds?.requires?.["sap-afc-sdk"]?.["[production]"]?.broker !== undefined) {
+        return;
+      }
+      json.cds ??= {};
+      json.cds.requires ??= {};
+      json.cds.requires["sap-afc-sdk"] ??= {};
+      json.cds.requires["sap-afc-sdk"]["[production]"] ??= {};
+      json.cds.requires["sap-afc-sdk"]["[production]"].broker = true;
     });
     writeFile(CATALOG_PATH, CATALOG);
     if (writeFile(BROKER_PATH, BROKER)) {

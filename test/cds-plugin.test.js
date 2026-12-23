@@ -11,7 +11,6 @@ const { GET, POST, test, defaults } = cds.test(__dirname + "/..");
 
 process.env.PORT = 0; // Random
 
-cds.env.requires["sap-afc-sdk"].broker = true;
 cds.env.requires["sap-afc-sdk"].ui.path = "/custom";
 cds.env.requires["sap-afc-sdk"].broker = {
   SBF_SERVICE_CONFIG: {

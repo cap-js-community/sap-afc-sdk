@@ -2911,7 +2911,8 @@ exports[`Build > Node / CF 1`] = `
           "endpoints": {
             "approuter": "https://afcsdk-approuter.cloud.sap",
             "server": "https://afcsdk-srv.cloud.sap"
-          }
+          },
+          "broker": true
         },
         "mockProcessing": {
           "min": 0,
@@ -2926,11 +2927,6 @@ exports[`Build > Node / CF 1`] = `
         }
       },
       "workzone": true,
-      "broker": {
-        "[production]": {
-          "broker": true
-        }
-      },
       "sapafcsdk.scheduling.ProcessingService": {
         "queued": {
           "events": {
@@ -4105,7 +4101,8 @@ exports[`Build > Node / Kyma 1`] = `
           "endpoints": {
             "approuter": "https://afcsdk-approuter.cloud.sap",
             "server": "https://afcsdk-srv.cloud.sap"
-          }
+          },
+          "broker": true
         },
         "mockProcessing": {
           "min": 0,
@@ -4120,11 +4117,6 @@ exports[`Build > Node / Kyma 1`] = `
         }
       },
       "workzone": true,
-      "broker": {
-        "[production]": {
-          "broker": true
-        }
-      },
       "sapafcsdk.scheduling.ProcessingService": {
         "queued": {
           "events": {
