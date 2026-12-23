@@ -162,7 +162,7 @@ function processSchedulingProviderService(check, skip) {
     data.paths["/Capabilities"].get.summary = "Retrieves capabilities.";
     const getCapabilities = data.paths["/Capabilities"].get.responses[200].content["application/json"];
     getCapabilities.schema = {
-      $ref: getCapabilities.schema.properties.value.items.$ref,
+      $ref: getCollectionItems(getCapabilities.schema).$ref,
     };
     data.paths["/notify"].post.requestBody.content["application/json"].examples = {
       obsolete: {
@@ -250,11 +250,12 @@ function processSchedulingProviderService(check, skip) {
         delete pathMethod.responses["4XX"];
         if (pathMethod.responses[200]) {
           const schema = pathMethod.responses[200].content["application/json"]?.schema;
-          if (schema?.properties?.value?.items) {
+          const items = getCollectionItems(schema);
+          if (items) {
             pathMethod.responses[200].content["application/json"].schema = {
               type: "array",
               title: schema.title,
-              items: schema.properties.value.items,
+              items,
             };
           }
           if (pathMethod.parameters?.find((p) => ["skip", "top"].includes(p.name))) {
@@ -307,6 +308,10 @@ function processSchedulingProviderService(check, skip) {
   } else {
     fs.writeFileSync(filePath, jsonAfter);
   }
+}
+
+function getCollectionItems(schema) {
+  return schema?.items ?? schema?.properties?.value?.items ?? schema?.oneOf?.find((s) => s.type === "array")?.items;
 }
 
 function includeInSentence(text) {
