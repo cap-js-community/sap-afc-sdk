@@ -17,8 +17,9 @@ process.on("warning", (warning) => {
   console.warn(warning);
 });
 
-process.argv = process.argv.map((arg) => {
-  return arg.toLowerCase();
+// Option flags and values are case-sensitive; normalize only command and action names.
+process.argv = process.argv.map((arg, index) => {
+  return (index === 2 || index === 3) && !arg.startsWith("-") ? arg.toLowerCase() : arg;
 });
 
 if (process.argv.length === 3 && (process.argv.includes("-v") || process.argv.includes("--version"))) {
