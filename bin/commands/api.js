@@ -68,7 +68,9 @@ module.exports = {
       .option("-n, --new [name]", "Create new API key with optional name")
       .option("-l, --label <label>", "Label for instances")
       .option("-s, --server <server-url>", "Server URL")
+      .option("-U, --user <username>", "Broker user", "broker-user")
       .option("-p, --password <password>", "Broker password")
+      .option("-R, --update", "Update existing service broker")
       .option("-a, --passcode", "Request temporary authentication code")
       .option("-i, --internal", "Fetch internal credentials")
       .option("-t, --token", "Fetch oauth token")
@@ -97,6 +99,9 @@ Examples:
   afc api key -n test
   afc api key --server <server-url>
   afc api key -s <server-url>
+  afc api key --user <username> -p '<password>'
+  afc api key --update --user <username> -p '<password>' -s <server-url>
+  afc api key -R -U <username> -p '<password>' -s <server-url>
   afc api key -h
   afc api key -h -i
   afc api key -h -c
@@ -169,6 +174,10 @@ function managePasscode(options) {
     return false;
   }
   config.authUrl = /"xsuaa": \[.*"credentials": \{.*"url": "(.*?)"/s.exec(result)?.[1];
+  if (!config.authUrl) {
+    console.log(`Failed to retrieve authentication URL`, { app: config.app });
+    return false;
+  }
   open(`${config.authUrl}/passcode`);
   return true;
 }
@@ -347,13 +356,18 @@ function manageReset(options) {
   }
   const config = fetchAppInfo(options, service);
   const broker = cfBroker(options, config, true);
+  if (broker === false) {
+    return false;
+  }
   if (!broker) {
     return true;
   }
   let success = true;
   config.broker = broker;
   const serviceInstance = cfServiceInstance(options, config, true);
-  if (serviceInstance) {
+  if (serviceInstance === false) {
+    success = false;
+  } else if (serviceInstance) {
     config.serviceInstance = serviceInstance;
     if (!cfDeleteServiceKeys(options, config)) {
       success = false;
@@ -380,7 +394,7 @@ function fetchAppInfo(options, service) {
     if (!app) {
       app = /- name: (.*)\n\s*type: java\n\s*path: srv/s.exec(mta)?.[1];
     }
-    if (app) {
+    if (app && !serverUrl) {
       const appServerUrl = fetchServerUrl(app, options);
       if (appServerUrl) {
         serverUrl = appServerUrl;
@@ -440,19 +454,25 @@ function cfBroker(options, config, optional) {
   const brokerName = `${config.service}${options.label ? `-${options.label}` : ""}-broker`;
   const regexBroker = new RegExp(`(${brokerName})\\s+https://`);
   const cfBrokersCommand = `cf service-brokers`;
-  const cfCreateBrokerCommandLog = `cf create-service-broker ${brokerName} broker-user '***' ${config.url}/broker --space-scoped`;
+  let cfBrokerCommandLog;
   let result = cfExec(cfBrokersCommand, options);
   if (result === false) {
     return false;
   }
   let cfBroker = regexBroker.exec(result)?.[1];
-  if (!cfBroker && !optional) {
+  const operation = cfBroker ? "update" : "create";
+  if ((!cfBroker || options.update) && !optional) {
     serverUrl(config);
     if (!options.password) {
       options.password = prompt.hide("Broker password: ");
     }
-    const cfCreateBrokerCommand = `cf create-service-broker ${brokerName} broker-user '${options.password}' ${config.url}/broker --space-scoped`;
-    result = cfExec(cfCreateBrokerCommand, options, cfCreateBrokerCommandLog);
+    const brokerUser = quoteShellArgument(options.user ?? "broker-user");
+    const brokerUrl = quoteShellArgument(`${config.url}/broker`);
+    const scope = operation === "create" ? " --space-scoped" : "";
+    const command = `cf ${operation}-service-broker ${brokerName} ${brokerUser}`;
+    cfBrokerCommandLog = `${command} '***' ${brokerUrl}${scope}`;
+    const cfBrokerCommand = `${command} ${quoteShellArgument(options.password)} ${brokerUrl}${scope}`;
+    result = cfExec(cfBrokerCommand, options, cfBrokerCommandLog);
     if (result === false) {
       return false;
     }
@@ -466,10 +486,14 @@ function cfBroker(options, config, optional) {
     return brokerName;
   }
   if (!optional) {
-    console.log(`Failed to create service broker via command: '${cfCreateBrokerCommandLog}'`);
+    console.log(`Failed to ${operation} service broker via command: '${cfBrokerCommandLog}'`);
     return false;
   }
   return "";
+}
+
+function quoteShellArgument(value) {
+  return `'${value.replace(/'/g, "'\\''")}'`;
 }
 
 function cfServiceInstance(options, config, optional) {
@@ -561,7 +585,7 @@ function cfServiceCredentials(options, config) {
   config.key = /"key": "(.*?)"/.exec(result)?.[1];
   config.api = /"api": "(.*?)"/.exec(result)?.[1];
   if (options.endpoint) {
-    config.api = `${config.api}/${options.endpoint}}`;
+    config.api = `${config.api}/${options.endpoint}`;
   } else if (options.jobscheduling) {
     config.api = `${config.api}/job-scheduling/v1`;
   }
@@ -606,11 +630,14 @@ function cfDeleteBroker(options, config) {
 }
 
 function fillHTTPFiles(options, config, clear) {
+  const httpPath = path.join(process.cwd(), "http");
+  if (!fs.existsSync(httpPath)) {
+    return;
+  }
   if (!clear) {
     serverUrl(config);
     config.host ??= stripHTTPS(config.url);
   }
-  const httpPath = path.join(process.cwd(), "http");
   const files = fs.readdirSync(httpPath, { recursive: true });
   for (let file of files) {
     if (file.endsWith(".cloud.http")) {
@@ -710,7 +737,7 @@ async function fetchOAuthToken(url, clientId, clientSecret, certificate, key) {
     if (data.access_token) {
       return data.access_token;
     }
-  } else {
+  } else if (result) {
     console.log(await result.text());
   }
   console.log("Failed to fetch OAuth token");

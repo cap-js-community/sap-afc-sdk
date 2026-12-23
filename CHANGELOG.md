@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 - Add parameter mapping type `taskURL`
 - Maintain peer dependency (CDS 9, Node 20)
+- Fix broker configuration
+- Improve api management cli (`afc api`)
 
 ## Version 1.1.2 - 2026-10-30
 

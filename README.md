@@ -1322,6 +1322,12 @@ The broker is used to manage service key management to the API in a Cloud Foundr
 - Deploy to CF (see [Deployment](#deployment) to [Cloud Foundry](#cloud-foundry))
 - Get API key credentials
   - Terminal: `afc api key`
+- Set the broker user with `--user` or `-U` when creating or updating a broker (default: `broker-user`)
+  - Terminal: `afc api key --user <username> -p '<password>'`
+- Update an existing broker's credentials and URL with `--update` or `-R` before fetching API key credentials
+  - Terminal: `afc api key --update --user <username> -p '<password>' -s <server-url>`
+  - Short options: `afc api key -R -U <username> -p '<password>' -s <server-url>`
+  - If the broker does not exist, it is created with the supplied credentials and URL.
 - Use API key credentials
   - Swagger UI:
     - Open URL: `https://<server-url>/api-docs/api/job-scheduling/v1/`
